@@ -25,28 +25,32 @@ export function createGeometry() {
     // (230,1072). A bottom vertex always traps: this shape has none —
     // every exterior corner is reflex, and the underside's low end sits
     // 56 px above the flipper, so a ball (30 px) passes under it freely.
-    { x1: 330, y1: 1025, x2: 330, y2: 1130 },
-    { x1: 330, y1: 1130, x2: 215, y2: 1100 },
-    { x1: 215, y1: 1100, x2: 215, y2: 990 },
+    // r48: the ball grew to 48 px across, and the old underside left only
+    // a 43-46 px gap to the inlane floor — a live ball wedged at (271,1137)
+    // in the first probe. The underside is raised 25 px: the gap is now
+    // 68 px at its tightest, so the 48 px ball passes under it freely.
+    { x1: 330, y1: 1025, x2: 330, y2: 1105 },
+    { x1: 330, y1: 1105, x2: 215, y2: 1075 },
+    { x1: 215, y1: 1075, x2: 215, y2: 990 },
     // Left inlane floor: carries the inlane ball onto the left flipper.
     // It ends level with the flipper surface (y 1165), not at the pivot,
     // so the ball clears the pivot cap instead of wedging against it.
-    { x1: 110, y1: 1140, x2: 300, y2: 1165 },
+    { x1: 110, y1: 1140, x2: 290, y2: 1165 },
     // Right wall, dome to outlane (also the plunger lane's left wall, upper).
     { x1: 820, y1: 504, x2: 820, y2: 1000 },
     { x1: 820, y1: 1000, x2: 820, y2: 1180 },
     // Right outlane/inlane divider.
     { x1: 770, y1: 1000, x2: 770, y2: 1140 },
     // Right slingshot body (mirrored quadrilateral, same no-bottom-vertex
-    // rule as the left; its underside's low end sits 56 px above the
-    // right flipper).
-    { x1: 550, y1: 1025, x2: 550, y2: 1130 },
-    { x1: 550, y1: 1130, x2: 665, y2: 1100 },
-    { x1: 665, y1: 1100, x2: 665, y2: 990 },
+    // rule as the left; underside raised 25 px in r48 so the 48 px ball
+    // clears the inlane floor — see the left note).
+    { x1: 550, y1: 1025, x2: 550, y2: 1105 },
+    { x1: 550, y1: 1105, x2: 665, y2: 1075 },
+    { x1: 665, y1: 1075, x2: 665, y2: 990 },
     // Right inlane floor: carries the inlane ball onto the right flipper.
     // It ends level with the flipper surface (y 1165), not at the pivot,
     // so the ball clears the pivot cap instead of wedging against it.
-    { x1: 770, y1: 1140, x2: 580, y2: 1165 },
+    { x1: 770, y1: 1140, x2: 590, y2: 1165 },
     // Plunger lane: left wall below the dome opening, outer wall, floor.
     { x1: 820, y1: 560, x2: 820, y2: 1272 },
     { x1: 872, y1: 504, x2: 872, y2: 1272 },
@@ -79,7 +83,7 @@ export function createGeometry() {
 }
 
 export const OVEN_MOUTH = { x: 440, y: 340, w: 300, h: 160 };
-export const KNEAD_ENTRY = { x: 300, y: 720, r: 90 };
+export const KNEAD_ENTRY = { x: 150, y: 780, r: 70 };
 export const ORBIT_ENTRY = { x: 800, y: 700, r: 70 };
 export const MYSTERY_TARGET = { x: 760, y: 620, r: 18 };
 export const PLUNGER_REST = { x: 846, y: 1245 };

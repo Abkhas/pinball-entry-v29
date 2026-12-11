@@ -65,6 +65,7 @@ export function createState() {
     longestBallMs: 0,
     ballStartMs: 0,
     ballsSaved: 0,
+    savesThisBall: 0, // ball saves used on the current ball: capped at 5, so the oven log can never report a save chain in the dozens
     skillShot: null,
     // Proof ledger, filled at game over.
     proof: null,

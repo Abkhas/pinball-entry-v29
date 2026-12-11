@@ -5,7 +5,10 @@ import { samplePath } from './vec.js';
 
 export function startRide(ball, ramp, durationS, exitVx, exitVy) {
   ball.riding = { ramp, t: 0, duration: durationS, exitVx, exitVy };
-  ball.rideCooldown = 0.6;
+  // Short enough that a ball leaving one ride can catch the next ride's
+  // mouth (the orbit drops the ball on the knead rail's entry), long
+  // enough that it cannot re-enter the ride it just left.
+  ball.rideCooldown = 0.15;
 }
 
 export function updateRide(ball, dt) {

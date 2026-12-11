@@ -5,15 +5,15 @@ import { inZone, startRide } from './ramps.js';
 import { KNEAD_ENTRY } from './table-geometry.js';
 
 export const KNEAD_PATH = [
-  [300, 720], [240, 580], [180, 440], [150, 320], [240, 310], [280, 380], [230, 470],
+  [160, 780], [240, 580], [180, 440], [150, 320], [240, 310], [280, 380], [230, 470],
 ];
 
 export function kneadEntry(ball) {
-  // The dough lane is a conveyor: it grabs a ball moving up the left-middle
-  // rise corridor (where flipper shots actually pass), and also one
-  // falling down it — the rail carries it up either way. The old zone on
-  // the far-left wall never fired in live play: the ball almost never
-  // travels up that channel.
+  // The dough lane is a conveyor: it grabs a ball moving through the
+  // left-middle (where the orbit ride drops the ball and flipper shots
+  // pass), and also one falling down it — the rail carries it up either
+  // way. The old zone on the far-left wall never fired in live play: the
+  // ball almost never travels up that channel.
   return !ball.riding && ball.rideCooldown <= 0 && Math.abs(ball.vy) > 40 && inZone(ball, KNEAD_ENTRY);
 }
 
@@ -24,7 +24,10 @@ export function startKnead(ball) {
 export function kneadDone(state) {
   state.kneadPasses += 1;
   const third = state.kneadPasses % 3 === 0;
-  // Every 3rd ride seats a lock as well as paying the bonus: the rail is
-  // the second way to earn the multiball (the oven ramp is the first).
-  return { value: third ? KNEAD_BONUS : KNEAD_VALUE, bonus: third, lock: third };
+  // The FIRST pass seats a lock too: the rail is the early way to earn the
+  // multiball, and a lock that only ever arrives on the 3rd pass comes
+  // after the third recipe is already done. Locks then land on passes
+  // 1, 3, 6, 9, ... — the oven ramp stays the other way in.
+  const lock = third || state.kneadPasses === 1;
+  return { value: third ? KNEAD_BONUS : KNEAD_VALUE, bonus: third, lock };
 }

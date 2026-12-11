@@ -5,9 +5,9 @@ import { addScore } from './scoring.js';
 
 export function ballBonus(state) {
   const done = state.recipes.filter((r) => r.done).length;
-  const recipePart = done * 10000;
-  const lockPart = state.locks * 5000;
-  const doughPart = Math.round(state.doughBanked * 0.1);
+  const recipePart = done * 1000;
+  const lockPart = state.locks * 500;
+  const doughPart = Math.round(state.doughBanked * 0.05);
   const lines = [
     { name: `RECIPES ${done}/6`, value: recipePart },
     { name: `LOCKS ${state.locks}/3`, value: lockPart },

@@ -31,5 +31,5 @@ export function orbitDone(state) {
 }
 
 export function orbitCurrentValue(state) {
-  return Math.max(500, ORBIT_VALUE >> Math.min(state.orbitChain, 4));
+  return Math.max(100, ORBIT_VALUE >> Math.min(state.orbitChain, 4));
 }

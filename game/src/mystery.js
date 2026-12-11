@@ -3,13 +3,13 @@
 import { addScore } from './scoring.js';
 
 export const MYSTERY_LADDER = [
-  { name: '10,000 POINTS', apply: (s) => addScore(s, 'other', 10000, false) },
+  { name: '4,000 POINTS', apply: (s) => addScore(s, 'other', 4000, false) },
   { name: 'LIGHT KICKBACK', apply: (s) => { s.rules.kickback = true; return 0; } },
   { name: '+5s BALL SAVE', apply: (s) => { s.ballSaveMs += 5000; return 0; } },
-  { name: '25,000 POINTS', apply: (s) => addScore(s, 'other', 25000, false) },
+  { name: '10,000 POINTS', apply: (s) => addScore(s, 'other', 10000, false) },
   { name: 'MULTIPLIER x2', apply: (s) => { s.multiplier = Math.max(s.multiplier, 2); return 0; } },
   { name: 'GOLDEN LOAF LIT', apply: (s) => { s.locks = Math.min(3, s.locks + 1); return 0; } },
-  { name: '50,000 POINTS', apply: (s) => addScore(s, 'other', 50000, false) },
+  { name: '20,000 POINTS', apply: (s) => addScore(s, 'other', 20000, false) },
 ];
 
 export function mysteryNext(state) {

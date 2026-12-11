@@ -76,6 +76,10 @@ function drawPopups(ctx, world) {
     const alpha = p.age > 1 ? Math.max(0, 1.4 - p.age) : 1;
     ctx.globalAlpha = alpha;
     ctx.font = p.kind === 'big' ? 'bold 24px sans-serif' : 'bold 18px sans-serif';
+    // Cream halo so a value stays legible over the fire, the shelf or a rail.
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,248,230,0.9)';
+    ctx.strokeText(p.text, p.x, p.y - rise);
     ctx.fillStyle = p.kind === 'bad' ? '#c0392b' : p.kind === 'big' ? '#a91e4e' : '#3a2415';
     ctx.fillText(p.text, p.x, p.y - rise);
   }
@@ -87,20 +91,22 @@ function drawBanner(ctx, world) {
   if (!b || world.nowMs > b.until) return;
   ctx.save();
   ctx.fillStyle = 'rgba(58,36,21,0.82)';
-  rr(ctx, 156, 560, 576, 110, 16);
+  // Slim, low in the mid-field: the old 576x110 slab at y 560 covered the
+  // whole SUGAR row. This one sits in the empty band below it.
+  rr(ctx, 196, 700, 480, 88, 16);
   ctx.fill();
   ctx.strokeStyle = '#ffd34d';
   ctx.lineWidth = 3;
-  rr(ctx, 156, 560, 576, 110, 16);
+  rr(ctx, 196, 700, 480, 88, 16);
   ctx.stroke();
   ctx.fillStyle = '#ffd34d';
-  ctx.font = 'bold 34px sans-serif';
+  ctx.font = 'bold 28px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(b.text, 444, 610);
+  ctx.fillText(b.text, 436, 736);
   if (b.sub) {
     ctx.fillStyle = '#fff3d6';
-    ctx.font = 'bold 17px sans-serif';
-    ctx.fillText(b.sub, 444, 642);
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(b.sub, 436, 766);
   }
   ctx.restore();
 }

@@ -1,7 +1,7 @@
 // The scoring features, drawn as the bakery's hardware: mixing-bowl bumpers,
 // the SUGAR drop-target shelf, the three rail rides, rollover stars, the
 // mystery oven door and the plunger gauge with its three skill tiers.
-import { GOLDEN_LOAF_VALUE, JACKPOT_VALUE, KNEAD_BONUS, LOAF_VALUE } from './config.js';
+import { BUMPER_VALUE, GOLDEN_LOAF_VALUE, JACKPOT_VALUE, KNEAD_BONUS, LOAF_VALUE } from './config.js';
 import { lampFill } from './lamps.js';
 import { PALETTE } from './palette.js';
 import { KNEAD_PATH } from './knead-rail.js';
@@ -11,7 +11,7 @@ import { LOAF_PATH } from './golden-loaf.js';
 import { TARGET_LETTERS, TARGET_RECTS } from './targets.js';
 import { MYSTERY_TARGET } from './table-geometry.js';
 import { mysteryNext } from './mystery.js';
-import { rushValue } from './oven-timer.js';
+import { rushValue, inRush } from './oven-timer.js';
 import { circle, rr } from './draw-table.js';
 
 export function drawFeatures(ctx, world) {
@@ -39,9 +39,11 @@ function drawOrbitPath(ctx, world) {
   ctx.fillStyle = PALETTE.jamDark;
   ctx.font = 'bold 15px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SUGAR ORBIT', 730, 255);
+  // Right of the YEAST rollover label and left of the orbit path: the old
+  // spot at (730, 255) sat under the path, which struck the sublabel.
+  ctx.fillText('SUGAR ORBIT', 700, 300);
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText(`${orbitCurrentValue(world.state).toLocaleString('en-US')} · LOOPS ${world.state.orbitLoops} · REPEATS PAY HALF`, 730, 275);
+  ctx.fillText(`${orbitCurrentValue(world.state).toLocaleString('en-US')} · LOOPS ${world.state.orbitLoops}`, 700, 320);
   ctx.restore();
 }
 
@@ -61,9 +63,11 @@ function drawKneadRail(ctx, world) {
   ctx.fillStyle = PALETTE.crustDark;
   ctx.font = 'bold 15px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('KNEAD RAIL', 210, 660);
+  // Below the rail's lowest point: the old spot at (210, 660) sat on the
+  // rail line, which crossed the sublabel's number.
+  ctx.fillText('KNEAD RAIL', 210, 850);
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText(`PASS ${world.state.kneadPasses % 3}/3 · 3rd = ${KNEAD_BONUS.toLocaleString('en-US')} + LOCK`, 210, 680);
+  ctx.fillText(`PASS ${world.state.kneadPasses % 3}/3 · 1st + 3rd LOCK · 3rd +${KNEAD_BONUS.toLocaleString('en-US')}`, 210, 870);
   ctx.restore();
 }
 
@@ -116,7 +120,7 @@ function drawBumpers(ctx, world) {
     ctx.fillText('MIX', b.x, b.y + 5);
     ctx.font = 'bold 12px sans-serif';
     ctx.fillStyle = PALETTE.jamDark;
-    ctx.fillText('500', b.x, b.y + b.r + 16);
+    ctx.fillText(`${BUMPER_VALUE}`, b.x, b.y + b.r + 16);
     ctx.restore();
   }
 }
@@ -208,7 +212,7 @@ function drawRampLabels(ctx, world) {
   const { state } = world;
   ctx.save();
   ctx.textAlign = 'center';
-  if (state.ovenTimer <= 15) {
+  if (inRush(state)) {
     ctx.fillStyle = '#c0392b';
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText(`SUGAR RUSH ${rushValue(state).toLocaleString('en-US')} — OVEN RAMP!`, 448, 640);

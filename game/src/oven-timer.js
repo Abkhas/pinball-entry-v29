@@ -4,6 +4,7 @@
 // escalating value. Drain forfeits whatever dough is unbanked.
 import { OVEN_TIMER_S, RUSH_WINDOW_S } from './config.js';
 import { addScore } from './scoring.js';
+import { maybeLightWizard } from './recipes.js';
 
 export function tickOven(state, dt, events) {
   if (state.screen !== 'play') return;
@@ -20,10 +21,10 @@ export function tickOven(state, dt, events) {
 }
 
 export function rushValue(state) {
-  // Escalating hurry-up value: 100,000 at the window's start, falling as the
+  // Escalating hurry-up value: 22,000 at the window's start, falling as the
   // timer runs out — the risk is priced on screen.
   const left = Math.max(0, state.ovenTimer);
-  return Math.round((50000 + left * 4000) / 1000) * 1000;
+  return Math.round((10000 + left * 800) / 1000) * 1000;
 }
 
 export function inRush(state) {
@@ -31,11 +32,19 @@ export function inRush(state) {
 }
 
 // Banking through the left inlane: dough moves to the score, exactly.
+// Banking during the rush window counts as a sugar rush banked — it is
+// the second way to earn the wizard's second condition, so a player who
+// banks under pressure is not locked out of the wizard for missing the
+// oven ramp in the same window.
 export function bankDough(state, events) {
   if (state.dough <= 0) return 0;
   const banked = state.dough;
   state.dough = 0;
   state.doughBanked += banked;
+  if (inRush(state) && !state.rushBanked) {
+    state.rushBanked = true;
+    maybeLightWizard(state, events);
+  }
   const value = addScore(state, 'dough', banked, false);
   events.push({ type: 'bank', value, banked });
   return value;
@@ -47,6 +56,7 @@ export function rushBank(state, events) {
   state.dough = 0;
   state.doughBanked += doubled;
   state.rushBanked = true;
+  maybeLightWizard(state, events);
   const value = addScore(state, 'dough', doubled, false);
   state.ovenTimer = OVEN_TIMER_S;
   events.push({ type: 'rush-bank', value });

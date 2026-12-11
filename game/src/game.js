@@ -2,6 +2,7 @@
 // system: physics events become score, lamps, popups, banners and sounds.
 import {
   BALLS_PER_GAME,
+  GOLDEN_LOAF_VALUE,
   JACKPOT_VALUE,
   LANE_LEFT,
   ROLLOVER_VALUE,
@@ -46,8 +47,14 @@ export function createWorld() {
     geo: createGeometry(),
     physics: createPhysics(),
     flippers: {
-      left: createFlipper('left', 300, 1180),
-      right: createFlipper('right', 580, 1180),
+      // r48: pivots 10 px further apart than the old 300/580. The drain
+      // gap is now ~75 px: the old 55 px gap let a 30 px ball fall through
+      // but cradled the 48 px ball on both tips (it balanced at (440,1181)
+      // in the first probe). A 75 px gap is wider than twice the
+      // ball-plus-flipper contact distance (2 x 35 px), so the big ball
+      // falls through instead of bridging.
+      left: createFlipper('left', 290, 1180),
+      right: createFlipper('right', 590, 1180),
     },
     plunger: createPlunger(),
     nudgeState: createNudge(),
@@ -80,13 +87,20 @@ export function serveBall(world, keepScore = false) {
   // A ball-save re-serve is the SAME ball continuing: keep its score and
   // clock, or the proof screen's ball-by-ball lines stop adding up (a
   // re-serve used to reset the baseline, so three balls summed to a
-  // fraction of the total after 55 saves).
+  // fraction of the total after 55 saves). It is also the same ball for
+  // the skill shot (a re-serve used to pay a fresh GOLDEN launch award
+  // every time, farming the ledger) and for the save cap: no fresh save
+  // window is armed, the short grace is set by the 'saved' handler.
   if (!keepScore) {
     world.ballStartScore = world.state.score;
     world.state.ballStartMs = world.nowMs;
+    world.state.savesThisBall = 0;
+    armBallSave(world.state);
+  } else {
+    ball.freshLaunch = false;
   }
-  armBallSave(world.state);
   world.state.screen = 'play';
+  return ball;
 }
 
 function serveExtraBall(world, x, y) {
@@ -147,7 +161,8 @@ function processEvent(world, ev) {
       break;
     }
     case 'recipe': {
-      addPopup(hud, 440, 700, `${ev.name} DONE +${ev.value.toLocaleString('en-US')}`, 'big');
+      // Mid-field, clear of the SUGAR shelf above and the banner band.
+      addPopup(hud, 440, 820, `${ev.name} DONE +${ev.value.toLocaleString('en-US')}`, 'big');
       showBanner(hud, `${ev.name} COMPLETE`, ev.rule, 2200, world.nowMs);
       playVoice('lock');
       break;
@@ -165,31 +180,34 @@ function processEvent(world, ev) {
       break;
     }
     case 'wizard-start': {
-      showBanner(hud, 'MASTER BAKER!', 'GOLDEN LOAF 500,000 ON THE OVEN RAMP', 2800, world.nowMs);
+      showBanner(hud, 'MASTER BAKER!', `GOLDEN LOAF ${GOLDEN_LOAF_VALUE.toLocaleString('en-US')} ON THE OVEN RAMP`, 2800, world.nowMs);
       serveExtraBall(world, 420, 380);
       serveExtraBall(world, 500, 380);
       playVoice('wizard');
       break;
     }
     case 'wizard-rung': {
-      addPopup(hud, 440, 300, `WIZARD RUNG ${ev.rung}/5`, 'big');
+      // Mid-field, below the recipe popup's lane so the two never stack.
+      addPopup(hud, 440, 880, `WIZARD RUNG ${ev.rung}/5`, 'big');
       playVoice('lock');
       break;
     }
     case 'saved': {
       showBanner(hud, 'BALL SAVED', '', 1400, world.nowMs);
       serveBall(world, true);
-      world.state.ballSaveMs = 3000;
+      world.state.ballSaveMs = 5000;
       playVoice('saved');
       break;
     }
     case 'kickback': {
-      addPopup(hud, 90, 1050, 'KICKBACK!', 'big');
+      // Left of the slingshots, clear of the BANK label below.
+      addPopup(hud, 90, 960, 'KICKBACK!', 'big');
       playVoice('sling');
       break;
     }
     case 'bank': {
-      addPopup(hud, 160, 1040, `BANKED +${ev.value.toLocaleString('en-US')}`, 'big');
+      // Above the left slingshot, clear of its body and the BANK rollover.
+      addPopup(hud, 200, 940, `BANKED +${ev.value.toLocaleString('en-US')}`, 'big');
       playVoice('bank');
       break;
     }
@@ -199,16 +217,18 @@ function processEvent(world, ev) {
       break;
     }
     case 'dough-lost': {
-      addPopup(hud, 440, 900, `DOUGH LOST ${ev.value.toLocaleString('en-US')}`, 'bad');
+      addPopup(hud, 440, 940, `DOUGH LOST ${ev.value.toLocaleString('en-US')}`, 'bad');
       break;
     }
     case 'skill': {
-      addPopup(hud, 846, 1100, `${ev.tier} +${ev.value.toLocaleString('en-US')}`, 'big');
+      // Mid-field, clear of the plunger lane the old spot sat in.
+      addPopup(hud, 440, 900, `${ev.tier} +${ev.value.toLocaleString('en-US')}`, 'big');
       playVoice('skill');
       break;
     }
     case 'mystery': {
-      addPopup(hud, MYSTERY_TARGET.x, MYSTERY_TARGET.y - 30, ev.name, 'big');
+      // Left of the door, clear of the MYSTERY label under it.
+      addPopup(hud, 700, 520, ev.name, 'big');
       playVoice('mystery');
       break;
     }
@@ -227,13 +247,14 @@ function handleRideDone(world, ball, kind) {
     const { value, bonus, lock } = kneadDone(state);
     const paid = addScore(state, 'ramp', value * (state.rules.rampsTriple ? 3 : 1), false);
     state.hits.ramps += 1;
-    addPopup(world.hud, 200, 420, bonus ? `KNEAD BONUS +${paid.toLocaleString('en-US')} + LOCK` : `+${paid.toLocaleString('en-US')}`);
+    // Right of the rail's diagonal, clear of the rail line and the bumpers.
+    addPopup(world.hud, 330, 470, bonus ? `KNEAD BONUS +${paid.toLocaleString('en-US')} · LOCK` : lock ? `+${paid.toLocaleString('en-US')} · LOCK` : `+${paid.toLocaleString('en-US')}`);
     if (lock) {
       state.locks = Math.min(3, state.locks + 1);
       state.hits.locks += 1;
       if (state.locks >= 3) startMultiball(state, world.events);
     }
-    addIngredient(state, 3, world.events);
+    addIngredient(state, 2, world.events);
     noteVariedHit(state, ball);
     wizardHit(state, 'knead', world.events);
     playVoice('ramp');
@@ -241,8 +262,9 @@ function handleRideDone(world, ball, kind) {
     const { value, first } = orbitDone(state);
     const paid = addScore(state, 'ramp', value * (state.rules.rampsTriple ? 3 : 1), false);
     state.hits.ramps += 1;
-    addPopup(world.hud, 700, 200, first ? `ORBIT +${paid.toLocaleString('en-US')}` : `ORBIT LOOP ${state.orbitChain} +${paid.toLocaleString('en-US')}`);
-    addIngredient(state, 3, world.events);
+    // Below the orbit labels, clear of the orbit path and the GOLDEN LOAF text.
+    addPopup(world.hud, 700, 380, first ? `ORBIT +${paid.toLocaleString('en-US')}` : `ORBIT LOOP ${state.orbitChain} +${paid.toLocaleString('en-US')}`);
+    addIngredient(state, 1, world.events);
     // Only the first loop of a chain builds the multiplier; repeat loops
     // pay half and hold it (see sugar-orbit.js).
     if (first) noteAimedHit(state, ball);
@@ -255,7 +277,9 @@ function handleRideDone(world, ball, kind) {
     const paid = addScore(state, res.kind === 'jackpot' ? 'jackpot' : res.kind === 'wizard' ? 'wizard' : 'ramp', res.value * mult, false);
     state.hits.ramps += 1;
     if (res.kind === 'lock') state.hits.locks += 1;
-    addPopup(world.hud, 440, 280, `${res.label} +${paid.toLocaleString('en-US')}`, 'big');
+    // Below the oven mouth, clear of the fire, the rollover labels and the
+    // GOLDEN LOAF text above.
+    addPopup(world.hud, 440, 470, `${res.label} +${paid.toLocaleString('en-US')}`, 'big');
     addIngredient(state, 3, world.events);
     noteVariedHit(state, ball);
     wizardHit(state, 'loaf', world.events);
@@ -408,7 +432,8 @@ export function stepGame(world, dt, input, nowMs) {
     if (hit) {
       const paid = addScore(state, 'bumper', hit.value);
       state.hits.targets += 1;
-      addPopup(world.hud, ball.x, ball.y - 30, `+${paid.toLocaleString('en-US')}`);
+      // Well above the plate row, so the value never sits on the SUGAR shelf.
+      addPopup(world.hud, ball.x, ball.y - 90, `+${paid.toLocaleString('en-US')}`);
       addIngredient(state, 2, world.events);
       noteVariedHit(state, ball);
       playVoice('target');
@@ -427,13 +452,15 @@ export function stepGame(world, dt, input, nowMs) {
       } else {
         const paid = addScore(state, 'other', ROLLOVER_VALUE);
         state.hits.rollovers += 1;
-        addPopup(world.hud, ball.x, ball.y - 24, `+${paid.toLocaleString('en-US')}`);
+        // Top-lane stars: below the sensor, clear of the FLOUR / SUGAR /
+        // YEAST labels above it. Inlane: above the ball as usual.
+        addPopup(world.hud, ball.x, roll.kind === 'top' ? ball.y + 60 : ball.y - 24, `+${paid.toLocaleString('en-US')}`);
         addIngredient(state, 1, world.events);
         noteVariedHit(state, ball);
         playVoice('rollover');
         if (roll.setDone) {
-          showBanner(world.hud, 'FLOUR SUGAR YEAST!', '+10,000 SET BONUS', 1600, nowMs);
-          addScore(state, 'other', 10000, false);
+          showBanner(world.hud, 'FLOUR SUGAR YEAST!', '+2,000 SET BONUS', 1600, nowMs);
+          addScore(state, 'other', 2000, false);
         }
       }
     }

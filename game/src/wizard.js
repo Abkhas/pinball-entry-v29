@@ -1,7 +1,7 @@
 // MASTER BAKER wizard: five rungs above the recipes. Once lit (all six
 // recipes done + one sugar rush banked), five lanes light in turn — orbit,
 // knead rail, oven ramp, mystery door, bank lane. Completing all five opens
-// the wizard multiball: GOLDEN LOAF pays 500,000 on the oven ramp.
+// the wizard multiball: GOLDEN LOAF pays 100,000 on the oven ramp.
 import { GOLDEN_LOAF_VALUE } from './config.js';
 
 export const WIZARD_RUNG_NAMES = ['ORBIT', 'KNEAD RAIL', 'OVEN RAMP', 'MYSTERY', 'BANK LANE'];

@@ -169,7 +169,7 @@ function drawHighScores(ctx, world, y) {
 
 function drawSkillTiers(ctx, world, y) {
   y = section(ctx, PX + 12, y, 'SKILL SHOT');
-  const tiers = ['SIMMER 5,000', 'BAKE 15,000', 'GOLDEN 30,000'];
+  const tiers = ['SIMMER 1,000', 'BAKE 3,000', 'GOLDEN 6,000'];
   tiers.forEach((name, i) => {
     const lit = world.plunger.charging && world.plunger.charge * 3 > i;
     const rowY = y + i * 24;
@@ -223,7 +223,7 @@ function drawFooter(ctx, world, y) {
   const fy = y + 5 * 22 + 12;
   ctx.fillStyle = '#8a6d3b';
   ctx.font = '12px sans-serif';
-  ctx.fillText('GOOD GAMES CLEAR 3,000,000', PX + 12, fy);
+  ctx.fillText('GOOD GAMES CLEAR 1,000,000', PX + 12, fy);
   ctx.fillText('LOCKS 3/3 → SUGAR RUSH MULTIBALL', PX + 12, fy + 18);
-  ctx.fillText('JACKPOT 250,000 · LOAF 500,000', PX + 12, fy + 36);
+  ctx.fillText('JACKPOT 50,000 · LOAF 100,000', PX + 12, fy + 36);
 }

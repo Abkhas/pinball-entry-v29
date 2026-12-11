@@ -19,4 +19,15 @@ export function ballSaveActive(state) {
 export function consumeBallSave(state) {
   state.ballSaveMs = 0;
   state.ballsSaved += 1;
+  state.savesThisBall += 1;
+}
+
+// Saves per ball are capped: after three saves on one ball the next drain
+// costs the ball, however much save time is nominally left. Without the cap
+// a ball that drains inside the short post-save grace window re-arms
+// forever, and the oven log reports dozens of saves in one game.
+export const SAVES_PER_BALL = 5;
+
+export function saveLeft(state) {
+  return state.savesThisBall < SAVES_PER_BALL;
 }

@@ -63,8 +63,8 @@ function drawFlipper(ctx, f) {
 
 function drawSlingshots(ctx, world) {
   const defs = [
-    { pts: [[215, 990], [330, 1025], [330, 1130], [215, 1100]], side: 'left', lamp: [252, 1035] },
-    { pts: [[665, 990], [550, 1025], [550, 1130], [665, 1100]], side: 'right', lamp: [628, 1035] },
+    { pts: [[215, 990], [330, 1025], [330, 1105], [215, 1075]], side: 'left', lamp: [252, 1035] },
+    { pts: [[665, 990], [550, 1025], [550, 1105], [665, 1075]], side: 'right', lamp: [628, 1035] },
   ];
   for (const d of defs) {
     const geo = world.geo.slings.find((s) => s.side === d.side);

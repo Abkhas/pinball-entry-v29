@@ -2,7 +2,7 @@
 // costs a ball — unless the ball save is running, the kickback fires in the
 // left outlane, or multiball still has balls in play.
 import { DRAIN_Y, LANE_LEFT } from './config.js';
-import { ballSaveActive, consumeBallSave } from './ball-save.js';
+import { ballSaveActive, consumeBallSave, saveLeft } from './ball-save.js';
 import { multiballDrain } from './multiball.js';
 
 export function drainedBall(balls) {
@@ -15,7 +15,7 @@ export function inLeftOutlane(ball) {
 
 export function handleDrain(world, ball, events) {
   const state = world.state;
-  if (ballSaveActive(state)) {
+  if (ballSaveActive(state) && saveLeft(state)) {
     consumeBallSave(state);
     events.push({ type: 'saved', value: 0 });
     return 'saved';

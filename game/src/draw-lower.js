@@ -8,6 +8,23 @@ export function drawLower(ctx, world) {
   ctx.save();
   drawRollingPin(ctx, 300, 665, -0.12);
   drawRollingPin(ctx, 580, 665, 0.12);
+  // Mid-band density (y 700-990): the stretch between the SUGAR shelf and
+  // the slingshots was bare felt. Lit bakery props crowd it now — rolling
+  // pins, flour sacks, jam jars, recipe cards and dough dots — decor only,
+  // no collision changes. They steer clear of the knead label (210, 850),
+  // the banner band (y 700-788, centre) and the popup column (x 380-500).
+  drawRollingPin(ctx, 200, 810, 0.5);
+  drawRollingPin(ctx, 680, 810, -0.5);
+  drawJamJar(ctx, 350, 830, '#e63973');
+  drawJamJar(ctx, 530, 830, '#f5a623');
+  drawFlourSack(ctx, 90, 950);
+  drawFlourSack(ctx, 790, 950);
+  drawRecipeCard(ctx, 150, 960, 'SOURDOUGH');
+  drawRecipeCard(ctx, 730, 960, 'MACARON');
+  drawDoughDot(ctx, 300, 900, 8);
+  drawDoughDot(ctx, 580, 900, 9);
+  drawDoughDot(ctx, 660, 860, 7);
+  drawDoughDot(ctx, 230, 930, 6);
   drawMitt(ctx, 255, 1120);
   drawMitt(ctx, 625, 1120);
   drawFlourSack(ctx, 60, 1140);
@@ -16,6 +33,20 @@ export function drawLower(ctx, world) {
   drawJamJar(ctx, 480, 1050, '#f5a623');
   drawRecipeCard(ctx, 360, 1115, 'CROISSANT');
   drawRecipeCard(ctx, 520, 1115, 'BABKA');
+  ctx.restore();
+}
+
+function drawDoughDot(ctx, x, y, r) {
+  ctx.save();
+  ctx.fillStyle = '#fff8e6';
+  circle(ctx, x, y, r);
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#d9b878';
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(245,166,35,0.5)';
+  circle(ctx, x - r * 0.3, y - r * 0.3, r * 0.2);
+  ctx.fill();
   ctx.restore();
 }
 

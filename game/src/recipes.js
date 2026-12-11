@@ -18,8 +18,17 @@ export function addIngredient(state, n, events) {
     applyRung(state, idx);
     const value = recipeCompleteScore(state);
     events.push({ type: 'recipe', name: state.recipes[idx].name, value, rule: RECIPE_RULES[idx] });
-    if (activeRecipeIndex(state) === -1 && state.rushBanked) lightWizard(state, events);
+    maybeLightWizard(state, events);
   }
+}
+
+// The wizard lights the moment BOTH conditions hold — all six recipes
+// done AND one sugar rush banked — whichever lands second. The old code
+// only checked at recipe completion, so a rush banked after the sixth
+// recipe never lit anything.
+export function maybeLightWizard(state, events) {
+  if (state.wizardLit) return;
+  if (activeRecipeIndex(state) === -1 && state.rushBanked) lightWizard(state, events);
 }
 
 function applyRung(state, idx) {

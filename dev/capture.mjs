@@ -148,8 +148,18 @@ async function main() {
     s = await evalJs('window.__sugar()');
     if (!s) { await sleep(200); continue; }
     if (s.screen === 'over' && s.proof) {
-      await maybeShot('04-proof.jpg', true, 'proof screen reached');
-      break;
+      await shot('04-proof.jpg');
+      done['04-proof.jpg'] = true;
+      console.log(`t=${minutes()}m proof total=${s.proof.total} balls=${JSON.stringify(s.proof.balls)} saved=${s.proof.ballsSaved} orbit=${s.proof.orbitLoops} wizard=${s.proof.wizardCollected}`);
+      if (done['01-cover.jpg'] && done['02-aim.jpg'] && done['03-multiball.jpg']) break;
+      // Shots still missing: start a fresh game and keep playing for them.
+      // The proof shot is overwritten by the next game's proof.
+      console.log(`t=${minutes()}m game over, shots missing (${Object.keys(done).join(', ')}) — new game`);
+      await tap('Space', ' ');
+      await sleep(400);
+      await tap('Space', ' ');
+      await sleep(400);
+      continue;
     }
     if (s.screen !== 'play') { await sleep(300); continue; }
 
@@ -163,11 +173,13 @@ async function main() {
       await sleep(300);
       continue;
     }
-    // Flipper policy: (a) fast ball falling at a flipper — flip at once;
-    // (b) slow ball sitting on a flipper for >1 s — tap it to keep play moving.
+    // Flipper policy: (a) a ball falling onto a flipper — flip when it is
+    // about to arrive (within ~0.18 s), so the snap connects instead of
+    // firing after the ball has already passed; (b) slow ball sitting on
+    // a flipper for >1 s — tap it to keep play moving.
     for (const b of balls) {
       if (b.riding) continue;
-      if (b.y > 1160 && b.vy > 60) {
+      if (b.vy > 0 && b.y > 1050 && b.y < 1180 && (1180 - b.y) / b.vy < 0.18) {
         if (b.x < 440) await tap('KeyZ', 'z', 110);
         else await tap('Slash', '/', 110);
         continue;
@@ -194,29 +206,40 @@ async function main() {
       await tap('KeyN', 'n');
       console.log(`t=${minutes()}m nudge (stuck?) pos=${pos}`);
     }
-    // Shot conditions, in story order.
+    // Shot conditions, in story order. Every shot waits for the banner to
+    // clear, so no banner ever hides the table in a shot.
+    // COVER: EXACTLY 3 recipes done. The old >=3 fired only after the run
+    // had already completed all six: the late gate was the lock (the first
+    // lock needs a full oven ride or a third knead pass, both rare in blind
+    // play), so the run blew past 3 recipes before locks>=1 ever held.
+    // Locks now also come from the mystery ladder and the wizard is
+    // reachable, and the driver polls every ~90 ms, so the exact-3 window
+    // (tens of seconds of play before recipe 4 completes) is caught.
     const liveBall = balls.find((b) => !b.riding && !b.inLane && b.y > 240 && b.y < 1150);
     await maybeShot(
       '01-cover.jpg',
-      s.recipes >= 3 && s.multiplier >= 3 && s.locks >= 1 && s.score >= 150000 && liveBall,
+      s.recipes === 3 && s.multiplier >= 3 && s.locks >= 1 && s.score >= 150000 && liveBall && !s.banner,
       `COVER recipes=${s.recipes} mult=x${s.multiplier} locks=${s.locks}/3 score=${s.score}`,
     );
     await maybeShot(
       '02-aim.jpg',
-      done['01-cover.jpg'] && s.recipes >= 4 && liveBall,
+      done['01-cover.jpg'] && s.recipes >= 4 && s.recipes <= 5 && liveBall && !s.banner,
       `AIM recipes=${s.recipes} score=${s.score}`,
     );
     const twoBalls = balls.filter((b) => !b.inLane).length >= 2;
+    // Wizard first: the wizard lights once all six recipes are done and a
+    // sugar rush is banked — the shot shows the lit wizard (panel + lamps)
+    // with a live ball in play. Multiball (three locks) is the fallback
+    // if the wizard does not light inside this capture.
     await maybeShot(
       '03-multiball.jpg',
-      done['02-aim.jpg'] && s.multiball && twoBalls,
-      `MULTIBALL balls=${balls.length} score=${s.score}`,
+      done['02-aim.jpg'] && s.wizardLit && liveBall && !s.banner,
+      `WIZARD LIT rungs=${s.wizardRungs} score=${s.score}`,
     );
-    // If the wizard lit but no multiball yet, grab it as shot 3 instead.
     await maybeShot(
       '03-multiball.jpg',
-      done['02-aim.jpg'] && s.wizardActive && twoBalls,
-      `WIZARD balls=${balls.length} score=${s.score}`,
+      done['02-aim.jpg'] && s.multiball && twoBalls && !s.banner,
+      `MULTIBALL balls=${balls.length} score=${s.score}`,
     );
     await sleep(90);
   }
